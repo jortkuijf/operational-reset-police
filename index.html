@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Operational Reset — Police JITAI</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Op Reset">
+<meta name="theme-color" content="#0a0e1a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* ============================================================
+   BASE RESET & VARIABLES
+   Dark/neutral aesthetic per CEHRES value: professional identity
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg:           #0a0e1a;
+  --surface:      #111827;
+  --surface2:     #1c2433;
+  --border:       #2d3748;
+  --primary:      #3b82f6;
+  --primary-dim:  #1e3a5f;
+  --success:      #10b981;
+  --success-dim:  #064e3b;
+  --warning:      #f59e0b;
+  --warning-dim:  #451a03;
+  --danger:       #ef4444;
+  --text:         #e2e8f0;
+  --muted:        #94a3b8;
+  --dim:          #475569;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+.view {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+.view.active { display: flex; }
+
+/* ============================================================
+   ONBOARDING
+   BCT 5.1 – Information about health consequences of suppression
+   BCT 8.1 – Behavioural rehearsal & practice before duty
+   ============================================================ */
+.onboarding {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 28px 32px;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.ob-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 48px;
+}
+.ob-dot {
+  height: 3px;
+  flex: 1;
+  background: var(--border);
+  border-radius: 2px;
+  transition: background 0.4s;
+}
+.ob-dot.done { background: var(--primary); }
+
+.ob-icon {
+  font-size: 52px;
+  display: block;
+  margin-bottom: 28px;
+}
+
+.ob-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 18px;
+  letter-spacing: -0.5px;
+}
+
+.ob-body {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.ob-body strong { color: var(--text); font-weight: 600; }
+
+.ob-highlight {
+  background: var(--primary-dim);
+  border-left: 3px solid var(--primary);
+  padding: 14px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 28px;
+}
+
+.ob-data-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.ob-data-num {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1;
+  white-space: nowrap;
+}
+.ob-data-text {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  padding-top: 4px;
+}
+
+/* Practice breath on slide 3 */
+.practice-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 24px;
+  gap: 14px;
+}
+.practice-ring {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.18), rgba(59,130,246,0.04));
+  border: 2px solid rgba(59,130,246,0.35);
+  transition: width 5s ease-in-out, height 5s ease-in-out, box-shadow 5s ease-in-out, background 5s ease-in-out;
+}
+.practice-ring.inhale {
+  width: 126px; height: 126px;
+  background: radial-gradient(circle, rgba(59,130,246,0.3), rgba(59,130,246,0.08));
+  box-shadow: 0 0 40px rgba(59,130,246,0.2);
+  border-color: rgba(59,130,246,0.6);
+}
+.practice-label {
+  font-size: 12px;
+  color: var(--primary);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: 0.3px;
+  font-family: inherit;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn-primary:active { transform: scale(0.98); opacity: 0.88; }
+
+.btn-ghost {
+  background: none;
+  color: var(--dim);
+  border: none;
+  padding: 10px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  text-align: center;
+}
+
+/* ============================================================
+   GLOBAL HEADER
+   ============================================================ */
+.g-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.g-header-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.g-header-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.badge {
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-blue { background: var(--primary-dim); color: var(--primary); }
+.badge-green { background: var(--success-dim); color: var(--success); }
+
+/* ============================================================
+   SCROLLABLE CONTENT AREA
+   ============================================================ */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 12px;
+}
+
+/* ============================================================
+   HRV STATUS CARD
+   ============================================================ */
+.hrv-number-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.hrv-big {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2px;
+  transition: color 0.5s;
+}
+.hrv-unit { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.hrv-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.hrv-bar-bg {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.hrv-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease, background 1s ease;
+}
+.hrv-status-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  transition: color 0.5s;
+}
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.5s;
+}
+
+/* ============================================================
+   ALERT BANNER (BCT 7.1 – Prompt/cue via wearable haptic)
+   ============================================================ */
+.alert-banner {
+  background: var(--warning-dim);
+  border: 1px solid var(--warning);
+  border-radius: 12px;
+  padding: 16px;
+  display: none;
+}
+.alert-banner.active { display: block; }
+.alert-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--warning);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+.alert-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+.alert-timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.alert-timer-label { font-size: 12px; color: var(--muted); }
+.alert-timer-val { font-size: 18px; font-weight: 700; color: var(--warning); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   LAUNCH BUTTON  (Single tap — Reduction principle)
+   ============================================================ */
+.launch-btn {
+  background: var(--primary);
+  border: none;
+  border-radius: 12px;
+  padding: 20px 24px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  width: 100%;
+  text-transform: uppercase;
+  font-family: inherit;
+  transition: transform 0.1s, opacity 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.launch-btn:active { transform: scale(0.98); opacity: 0.88; }
+.launch-btn.practice {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  padding: 15px 24px;
+}
+
+/* Demo / simulate controls */
+.demo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.demo-row { display: flex; gap: 8px; }
+.demo-btn {
+  flex: 1;
+  background: #150d02;
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  color: var(--warning);
+  padding: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+.demo-btn:active { opacity: 0.7; }
+.demo-btn:disabled { opacity: 0.4; cursor: default; }
+.demo-btn-reset {
+  flex: 0.45;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 11px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.stat-val { font-size: 22px; font-weight: 700; color: var(--primary); }
+.stat-label { font-size: 10px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1;
+  padding: 10px 6px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  font-family: inherit;
+  transition: color 0.2s;
+}
+.nav-item.active { color: var(--primary); }
+.nav-icon { font-size: 19px; }
+
+/* ============================================================
+   EXERCISE VIEW
+   Full-screen, single-tap launched, minimal UI (Reduction + Tunnelling)
+   ============================================================ */
+.exercise-outer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 48px 28px 36px;
+  background: var(--bg);
+}
+
+.ex-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.ex-title {
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Breath ring */
+.breath-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.breath-ring {
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.12), rgba(59,130,246,0.03));
+  border: 2px solid rgba(59,130,246,0.25);
+  box-shadow: 0 0 24px rgba(59,130,246,0.08);
+  transition: width 5s ease-in-out, height 5s ease-in-out, background 5s ease-in-out,
+              box-shadow 5s ease-in-out, border-color 5s ease-in-out;
+}
+.breath-ring.inhale {
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, rgba(59,130,246,0.22), rgba(59,130,246,0.06));
+  border-color: rgba(59,130,246,0.55);
+  box-shadow: 0 0 60px rgba(59,130,246,0.2);
+}
+.breath-word {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--primary);
+  text-align: center;
+}
+.breath-rhythm {
+  font-size: 12px;
+  color: var(--dim);
+  text-align: center;
+}
+
+/* Timer */
+.ex-timer { font-size: 64px; font-weight: 200; letter-spacing: -3px; text-align: center; }
+.ex-timer-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; text-align: center; margin-top: 4px; }
+
+/* Progress bar */
+.ex-progress-bg { width: 100%; height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.ex-progress-fill { height: 100%; background: var(--primary); border-radius: 2px; width: 0%; transition: width 1s linear; }
+
+.ex-skip {
+  background: none;
+  border: none;
+  color: var(--dim);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 8px;
+  margin-top: 6px;
+}
+
+/* ============================================================
+   BIOFEEDBACK VIEW
+   BCT 2.6 – Biofeedback (real-time HRV recovery curve)
+   ============================================================ */
+.bio-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.bio-header-label { font-size: 11px; color: var(--success); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+.bio-header-title { font-size: 20px; font-weight: 700; }
+
+.bio-scroll { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+.bio-top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bio-metric { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+.bio-metric-val { font-size: 32px; font-weight: 700; }
+.bio-metric-label { font-size: 11px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.chart-wrap { position: relative; width: 100%; height: 190px; }
+#hrvChart { display: block; width: 100%; height: 190px; }
+
+.bio-time-note { font-size: 11px; color: var(--dim); text-align: center; margin-top: 6px; }
+
+.session-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  text-align: center;
+}
+.ssm-val { font-size: 22px; font-weight: 700; }
+.ssm-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+/* ============================================================
+   HISTORY VIEW  (BCT 2.4 – Self-monitoring)
+   ============================================================ */
+.session-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.session-left { flex: 1; }
+.session-date { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.session-type { margin-bottom: 3px; }
+.session-hrv-range { font-size: 12px; color: var(--dim); }
+.session-right { text-align: right; flex-shrink: 0; }
+.session-delta { font-size: 20px; font-weight: 700; color: var(--success); }
+.session-delta-label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 44px; margin-bottom: 16px; }
+.empty-text { font-size: 14px; line-height: 1.7; }
+
+/* ============================================================
+   SETTINGS VIEW
+   ============================================================ */
+.settings-section { margin-bottom: 4px; }
+.settings-section-label { font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; padding: 0 2px; }
+
+.settings-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.settings-row-info { flex: 1; }
+.settings-row-label { font-size: 14px; font-weight: 500; }
+.settings-row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+.num-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 10px;
+  width: 68px;
+  text-align: center;
+  font-family: inherit;
+}
+.num-input:focus { outline: none; border-color: var(--primary); }
+
+/* Toggle switch */
+.toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle-track::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.toggle input:checked + .toggle-track { background: var(--primary); }
+.toggle input:checked + .toggle-track::before { transform: translateX(20px); }
+
+.danger-btn {
+  width: 100%;
+  background: #1a0505;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  color: var(--danger);
+  padding: 14px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+.danger-btn:active { opacity: 0.7; }
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeSlideUp 0.35s ease forwards; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+.pulse { animation: pulse 1.8s ease-in-out infinite; }
+
+.divider { height: 1px; background: var(--border); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   CONSTANTS
+   ============================================================ */
+const INHALE_SEC    = 5;   // 0.1 Hz resonance frequency (Jerath et al., 2006)
+const EXHALE_SEC    = 5;
+const EXERCISE_SEC  = 30;
+const BIO_MONITOR_SEC = 60;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+function loadPersisted() {
+  try { return JSON.parse(localStorage.getItem('or_data') || '{}'); } catch(e) { return {}; }
+}
+function persist(s) {
+  try { localStorage.setItem('or_data', JSON.stringify(s)); } catch(e) {}
+}
+
+const P = loadPersisted();
+
+const S = {
+  // Lifecycle
+  view: P.onboardingDone ? 'main' : 'onboarding',
+  onboardingStep: 0,
+  onboardingDone: P.onboardingDone || false,
+  navView: 'home',
+
+  // Settings (personalisation)
+  baseline:    P.baseline    || 45,   // RMSSD ms
+  windowMin:   P.windowMin   || 2,    // minutes
+  windowMax:   P.windowMax   || 28,   // minutes
+  practiceMode: P.practiceMode || false,
+
+  // HRV simulation
+  currentHRV:  P.baseline || 45,
+  targetHRV:   P.baseline || 45,
+
+  // Incident / alert window (BCT 7.1)
+  incidentActive: false,
+  alertActive:    false,
+  alertExpiry:    null,
+
+  // Exercise
+  exerciseTime: EXERCISE_SEC,
+  exercisePhase: 'inhale',
+  exercisePhaseTime: 0,
+  startHRV: 0,
+
+  // Biofeedback
+  bioTime: 0,
+  bioData: [],
+  bioStartHRV: 0,
+  bioEndHRV: 0,
+
+  // Data (BCT 2.4 — self-monitoring; stored locally only)
+  sessions:    P.sessions    || [],
+};
+
+function save() {
+  persist({
+    onboardingDone: S.onboardingDone,
+    baseline:       S.baseline,
+    windowMin:      S.windowMin,
+    windowMax:      S.windowMax,
+    practiceMode:   S.practiceMode,
+    sessions:       S.sessions,
+  });
+}
+
+/* ============================================================
+   TIMER HANDLES
+   ============================================================ */
+let hrvTimer       = null;
+let alertTimer     = null;
+let exerciseTimer  = null;
+let breathTimer    = null;
+let bioTimer       = null;
+let obBreathTimer  = null;
+
+function clearAllTimers() {
+  [hrvTimer, alertTimer, exerciseTimer, breathTimer, bioTimer, obBreathTimer].forEach(t => {
+    if (t) clearInterval(t);
+  });
+  hrvTimer = alertTimer = exerciseTimer = breathTimer = bioTimer = obBreathTimer = null;
+}
+
+/* ============================================================
+   HRV SIMULATION
+   ============================================================ */
+function startHRVSim() {
+  if (hrvTimer) clearInterval(hrvTimer);
+  hrvTimer = setInterval(() => {
+    if (S.view !== 'main' || S.navView !== 'home') return;
+    const diff = S.targetHRV - S.currentHRV;
+    S.currentHRV += diff * 0.12 + (Math.random() - 0.5) * 0.7;
+    S.currentHRV = Math.max(18, Math.min(85, S.currentHRV));
+    refreshHRVDisplay();
+
+    // Auto-trigger alert when HRV drops sufficiently after incident
+    if (S.incidentActive && !S.alertActive && S.currentHRV < S.baseline - 7) {
+      fireAlert();
+    }
+    // Alert expiry
+    if (S.alertActive && S.alertExpiry && Date.now() > S.alertExpiry) {
+      S.alertActive    = false;
+      S.incidentActive = false;
+      S.targetHRV      = S.baseline;
+      refreshHRVDisplay();
+      refreshAlertSection();
+    }
+    if (S.alertActive) {
+      const tEl = document.getElementById('alertTimerVal');
+      if (tEl) tEl.textContent = formatCountdown(S.alertExpiry - Date.now());
+    }
+  }, 500);
+}
+
+function triggerIncident() {
+  if (S.incidentActive) return;
+  S.incidentActive = true;
+  S.targetHRV = S.baseline * 0.62;
+  setTimeout(fireAlert, 2800);
+}
+
+function fireAlert() {
+  if (!S.incidentActive) return;
+  S.alertActive  = true;
+  S.alertExpiry  = Date.now() + S.windowMax * 60 * 1000;
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  refreshAlertSection();
+}
+
+function resetDemo() {
+  S.incidentActive = false;
+  S.alertActive    = false;
+  S.alertExpiry    = null;
+  S.targetHRV      = S.baseline;
+  renderHome();
+}
+
+function formatCountdown(ms) {
+  const total = Math.max(0, ms);
+  const m = Math.floor(total / 60000);
+  const s = Math.floor((total % 60000) / 1000);
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function refreshHRVDisplay() {
+  const pct = Math.min(100, (S.currentHRV / S.baseline) * 100);
+  const status = S.currentHRV >= S.baseline - 5   ? 'nominal'
+               : S.currentHRV >= S.baseline - 12  ? 'elevated'
+               :                                    'alert';
+  const color = { nominal: 'var(--success)', elevated: 'var(--warning)', alert: 'var(--danger)' }[status];
+  const label = { nominal: 'Nominal — within operational range', elevated: 'Elevated arousal detected', alert: 'Significant RMSSD drop' }[status];
+
+  const el = (id) => document.getElementById(id);
+  const set = (id, val, prop) => { const e = el(id); if (e) { if (prop) e.style[prop] = val; else e.textContent = val; } };
+
+  set('hrvBig', Math.round(S.currentHRV));
+  const bigEl = el('hrvBig'); if (bigEl) bigEl.style.color = color;
+  set('hrvPct', `${Math.round(pct)}%`);
+  const pctEl = el('hrvPct'); if (pctEl) pctEl.style.color = color;
+  const bar = el('hrvBarFill'); if (bar) { bar.style.width = `${pct}%`; bar.style.background = color; }
+  const dot = el('statusDot'); if (dot) dot.style.background = color;
+  const lbl = el('statusLabel'); if (lbl) { lbl.textContent = label; lbl.style.color = color; }
+}
+
+function refreshAlertSection() {
+  const wrap = document.getElementById('alertOrLaunch');
+  if (!wrap) return;
+  if (S.alertActive) {
+    wrap.innerHTML = renderAlertBanner();
+  } else {
+    wrap.innerHTML = renderLaunchButton();
+  }
+}
+
+/* ============================================================
+   ONBOARDING SLIDES
+   BCT 5.1: education about suppression consequences
+   BCT 8.1: practice session before duty
+   ============================================================ */
+const OB_SLIDES = [
+  {
+    icon: '🔷',
+    title: 'Operational Reset',
+    body: `A performance support tool built for officers. After acute incidents, Operational Reset delivers a <strong>30-second, evidence-based physiological recovery exercise</strong> — triggered automatically when your body signals it needs it.`,
+    highlight: 'Discrete. Rapid. Effective under operational conditions.',
+    extra: null,
+    btn: 'Continue',
+  },
+  {
+    icon: '⚠',
+    title: 'The cost of suppression',
+    body: `After high-stress incidents, officers default to <strong>suppressing emotional responses</strong> and redirecting attention back to duty. Research consistently shows this strategy does not reduce physiological arousal — it <strong>maintains or amplifies it</strong>, while adding cognitive load.`,
+    highlight: 'Suppression keeps you activated. Controlled recovery does not.',
+    extra: `<div class="ob-data-box">
+      <div><div class="ob-data-num">↑</div></div>
+      <div class="ob-data-text">Officers carrying suppressed arousal into subsequent interactions show impaired recall, reduced decision accuracy, and increased interpersonal dysregulation — even with no further stressor.</div>
+    </div>`,
+    btn: 'Continue',
+  },
+  {
+    icon: '📈',
+    title: 'How Operational Reset works',
+    body: `Your wearable continuously monitors your <strong>RMSSD</strong> (a real-time marker of autonomic recovery). After an acute incident, when your RMSSD drops significantly below your personal baseline, your wearable sends a <strong>discrete haptic alert</strong> — no visual notification.<br><br>You have a <strong>2–28 minute engagement window</strong>. One tap launches a 30-second slow-paced breathing exercise. Your real-time HRV recovery is then displayed as a visual curve.`,
+    highlight: 'Single tap. 30 seconds. Visible physiological evidence of recovery.',
+    extra: null,
+    btn: 'Continue',
+  },
+  {
+    icon: '🫁',
+    title: 'Practice session',
+    body: `Before using Operational Reset operationally, complete a practice run here. Building the habit in a low-stress context means the response will be available automatically when conditions are more demanding.`,
+    highlight: null,
+    extra: 'practice',
+    btn: 'Start practice session',
+  },
+];
+
+function renderOnboarding() {
+  const sl = OB_SLIDES[S.onboardingStep];
+  const dots = OB_SLIDES.map((_, i) =>
+    `<div class="ob-dot ${i <= S.onboardingStep ? 'done' : ''}"></div>`
+  ).join('');
+
+  let extra = '';
+  if (sl.extra === 'practice') {
+    extra = `<div class="practice-area">
+      <div class="practice-ring" id="obBreathRing"></div>
+      <div class="practice-label" id="obBreathWord">INHALE</div>
+      <div style="font-size:12px;color:var(--dim);margin-top:-4px;">5-second breath rhythm</div>
+    </div>`;
+  } else if (sl.extra) {
+    extra = sl.extra;
+  }
+
+  return `
+    <div class="view active onboarding">
+      <div>
+        <div class="ob-progress">${dots}</div>
+        <span class="ob-icon">${sl.icon}</span>
+        <div class="ob-title">${sl.title}</div>
+        <div class="ob-body">${sl.body}</div>
+        ${sl.highlight ? `<div class="ob-highlight">${sl.highlight}</div>` : ''}
+        ${extra}
+      </div>
+      <div>
+        <button class="btn-primary" id="obNextBtn">${sl.btn}</button>
+        ${S.onboardingStep > 0 ? `<button class="btn-ghost" id="obBackBtn">Back</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function startOBBreath() {
+  let phase = 'inhale';
+  let count = 0;
+  if (obBreathTimer) clearInterval(obBreathTimer);
+  const ring = document.getElementById('obBreathRing');
+  const word = document.getElementById('obBreathWord');
+  if (ring) ring.classList.add('inhale');
+
+  obBreathTimer = setInterval(() => {
+    count++;
+    const cyclePos = count % (INHALE_SEC + EXHALE_SEC);
+    if (cyclePos === INHALE_SEC && phase === 'inhale') {
+      phase = 'exhale';
+      if (ring) ring.classList.remove('inhale');
+      if (word) word.textContent = 'EXHALE';
+    } else if (cyclePos === 0 && phase === 'exhale') {
+      phase = 'inhale';
+      if (ring) ring.classList.add('inhale');
+      if (word) word.textContent = 'INHALE';
+    }
+  }, 1000);
+}
+
+/* ============================================================
+   EXERCISE  (30s slow-paced breathing at 0.1 Hz — Jerath et al., 2006)
+   Tunnelling: step-by-step, no swipes/text/menus required
+   ============================================================ */
+function renderExercise() {
+  return `
+    <div class="view active" style="background:var(--bg);">
+      <div class="exercise-outer">
+        <div>
+          <div class="ex-label">Operational Reset</div>
+          <div class="ex-title">Controlled Recovery</div>
+        </div>
+
+        <div class="breath-container">
+          <div class="breath-ring inhale" id="exBreathRing"></div>
+          <div class="breath-word" id="exBreathWord">INHALE</div>
+          <div class="breath-rhythm">5-second rhythm · 0.1 Hz resonance</div>
+        </div>
+
+        <div>
+          <div class="ex-timer" id="exTimer">30</div>
+          <div class="ex-timer-label">seconds remaining</div>
+        </div>
+
+        <div style="width:100%;">
+          <div class="ex-progress-bg">
+            <div class="ex-progress-fill" id="exProgressFill"></div>
+          </div>
+          <div style="text-align:center;">
+            <button class="ex-skip" onclick="skipExercise()">Skip (voluntary — no targets required)</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function startExercise() {
+  S.exerciseTime      = EXERCISE_SEC;
+  S.exercisePhase     = 'inhale';
+  S.exercisePhaseTime = 0;
+  S.startHRV          = S.currentHRV;
+  S.view = 'exercise';
+
+  if (navigator.vibrate) navigator.vibrate(80);
+  document.getElementById('app').innerHTML = renderExercise();
+
+  // Breathing phase ticker
+  breathTimer = setInterval(() => {
+    S.exercisePhaseTime++;
+    const pos = S.exercisePhaseTime % (INHALE_SEC + EXHALE_SEC);
+    const newPhase = pos < INHALE_SEC ? 'inhale' : 'exhale';
+    if (newPhase !== S.exercisePhase) {
+      S.exercisePhase = newPhase;
+      const ring = document.getElementById('exBreathRing');
+      const word = document.getElementById('exBreathWord');
+      if (ring) { if (newPhase === 'inhale') ring.classList.add('inhale'); else ring.classList.remove('inhale'); }
+      if (word) word.textContent = newPhase === 'inhale' ? 'INHALE' : 'EXHALE';
+    }
+  }, 1000);
+
+  // Countdown and HRV recovery
+  exerciseTimer = setInterval(() => {
+    S.exerciseTime--;
+
+    // Simulate gradual HRV recovery during breathing
+    S.currentHRV += (S.baseline - S.currentHRV) * 0.07 + 0.25;
+    S.currentHRV = Math.min(S.baseline + 2, S.currentHRV);
+
+    const timerEl = document.getElementById('exTimer');
+    const fillEl  = document.getElementById('exProgressFill');
+    if (timerEl) timerEl.textContent = S.exerciseTime;
+    if (fillEl)  fillEl.style.width = `${((EXERCISE_SEC - S.exerciseTime) / EXERCISE_SEC) * 100}%`;
+
+    if (S.exerciseTime <= 0) finishExercise();
+  }, 1000);
+}
+
+function finishExercise() {
+  clearInterval(exerciseTimer);
+  clearInterval(breathTimer);
+  exerciseTimer = breathTimer = null;
+  if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+
+  const endHRV = Math.round(S.currentHRV);
+  const session = {
+    id:       Date.now(),
+    date:     new Date().toISOString(),
+    type:     S.practiceMode ? 'Practice' : 'Operational Reset',
+    startHRV: Math.round(S.startHRV),
+    endHRV:   endHRV,
+    delta:    Math.round(S.currentHRV - S.startHRV),
+  };
+  S.sessions.unshift(session);
+  if (S.sessions.length > 60) S.sessions.pop();
+  S.alertActive    = false;
+  S.incidentActive = false;
+  S.targetHRV      = S.baseline;
+  save();
+
+  S.bioTime     = 0;
+  S.bioData     = [];
+  S.bioStartHRV = session.startHRV;
+  S.bioEndHRV   = endHRV;
+
+  // Build exercise-phase data (retrospective)
+  for (let i = 0; i <= EXERCISE_SEC; i++) {
+    const hrv = session.startHRV + (session.endHRV - session.startHRV) * (i / EXERCISE_SEC);
+    S.bioData.push({ t: i - EXERCISE_SEC, hrv });
+  }
+
+  startBiofeedback(session);
+}
+
+function skipExercise() {
+  clearInterval(exerciseTimer);
+  clearInterval(breathTimer);
+  exerciseTimer = breathTimer = null;
+  S.alertActive    = false;
+  S.incidentActive = false;
+  S.targetHRV      = S.baseline;
+  S.view = 'main';
+  renderMain();
+}
+
+/* ============================================================
+   BIOFEEDBACK (BCT 2.6)
+   Real-time HRV recovery curve during + 60 seconds post-exercise
+   ============================================================ */
+function renderBiofeedback(session) {
+  return `
+    <div class="view active" style="background:var(--bg);">
+      <div class="bio-header">
+        <div class="bio-header-label">✓ Reset Complete</div>
+        <div class="bio-header-title">HRV Recovery Monitor</div>
+      </div>
+      <div class="bio-scroll">
+
+        <div class="bio-top-row">
+          <div class="bio-metric">
+            <div class="bio-metric-val" id="bioGain" style="color:var(--success);">+${session.delta}</div>
+            <div class="bio-metric-label">RMSSD gain (ms)</div>
+          </div>
+          <div class="bio-metric">
+            <div class="bio-metric-val" id="bioCurrentHRV" style="color:var(--primary);">${session.endHRV}</div>
+            <div class="bio-metric-label">Current RMSSD</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Real-Time Recovery Curve</div>
+          <div class="chart-wrap">
+            <canvas id="hrvChart"></canvas>
+          </div>
+          <div class="bio-time-note" id="bioTimeNote">Monitoring recovery — 60s remaining</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Session Summary</div>
+          <div class="session-summary-grid">
+            <div>
+              <div class="ssm-val">${session.startHRV}</div>
+              <div class="ssm-label">Before (ms)</div>
+            </div>
+            <div>
+              <div class="ssm-val" style="color:var(--primary);">${session.endHRV}</div>
+              <div class="ssm-label">After (ms)</div>
+            </div>
+            <div>
+              <div class="ssm-val" style="color:var(--success);">+${session.delta}</div>
+              <div class="ssm-label">Recovery</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="font-size:13px;color:var(--muted);line-height:1.65;">
+          The curve above shows your RMSSD during the 30-second exercise and continuing for 60 seconds after. Your autonomic nervous system continues to recover after the exercise ends.
+        </div>
+
+        <button class="btn-primary" id="bioReturnBtn" onclick="returnFromBio()" style="display:none;">
+          Return to Dashboard
+        </button>
+      </div>
+    </div>`;
+}
+
+function startBiofeedback(session) {
+  S.view = 'biofeedback';
+  document.getElementById('app').innerHTML = renderBiofeedback(session);
+  setTimeout(() => drawHRVChart(), 80);
+
+  bioTimer = setInterval(() => {
+    S.bioTime++;
+
+    // Continue HRV recovery post-exercise
+    S.currentHRV += (S.baseline - S.currentHRV) * 0.025 + 0.15;
+    S.currentHRV = Math.min(S.baseline + 1.5, S.currentHRV);
+    S.bioData.push({ t: S.bioTime, hrv: S.currentHRV });
+
+    drawHRVChart();
+
+    const gainEl = document.getElementById('bioGain');
+    const curEl  = document.getElementById('bioCurrentHRV');
+    const noteEl = document.getElementById('bioTimeNote');
+    const remaining = BIO_MONITOR_SEC - S.bioTime;
+
+    if (gainEl)  gainEl.textContent  = `+${Math.round(S.currentHRV - session.startHRV)}`;
+    if (curEl)   curEl.textContent   = Math.round(S.currentHRV);
+    if (noteEl)  noteEl.textContent  = remaining > 0
+      ? `Monitoring recovery — ${remaining}s remaining`
+      : 'Recovery monitoring complete';
+
+    if (S.bioTime >= BIO_MONITOR_SEC) {
+      clearInterval(bioTimer);
+      bioTimer = null;
+      const btn = document.getElementById('bioReturnBtn');
+      if (btn) { btn.style.display = 'block'; btn.classList.add('fade-in'); }
+    }
+  }, 1000);
+}
+
+function drawHRVChart() {
+  const canvas = document.getElementById('hrvChart');
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr  = window.devicePixelRatio || 1;
+  canvas.width  = rect.width  * dpr;
+  canvas.height = 190 * dpr;
+  canvas.style.width  = `${rect.width}px`;
+  canvas.style.height = '190px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = 190;
+
+  const data = S.bioData;
+  if (data.length < 2) return;
+
+  const minT = -EXERCISE_SEC;
+  const maxT = BIO_MONITOR_SEC;
+  const allH = data.map(d => d.hrv);
+  const minH = Math.min(...allH, S.baseline - 18) - 2;
+  const maxH = Math.max(...allH, S.baseline + 6) + 2;
+  const tx = (t) => ((t - minT) / (maxT - minT)) * W;
+  const ty = (h) => H - ((h - minH) / (maxH - minH)) * (H - 24) - 8;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Baseline line
+  const by = ty(S.baseline);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(W, by); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(148,163,184,0.45)';
+  ctx.font = '10px sans-serif';
+  ctx.fillText('Personal Baseline', 4, by - 4);
+
+  // Zone backgrounds
+  const x0 = tx(-EXERCISE_SEC);
+  const x1 = tx(0);
+  const x2 = tx(maxT);
+  ctx.fillStyle = 'rgba(59,130,246,0.06)';
+  ctx.fillRect(x0, 0, x1 - x0, H);
+  ctx.fillStyle = 'rgba(16,185,129,0.06)';
+  ctx.fillRect(x1, 0, x2 - x1, H);
+
+  ctx.font = '9px sans-serif';
+  ctx.fillStyle = 'rgba(59,130,246,0.45)';
+  ctx.fillText('EXERCISE (30s)', x0 + 4, 14);
+  ctx.fillStyle = 'rgba(16,185,129,0.45)';
+  ctx.fillText('POST-EXERCISE RECOVERY', x1 + 4, 14);
+
+  // Divider at t=0
+  ctx.save();
+  ctx.strokeStyle = 'rgba(148,163,184,0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, H); ctx.stroke();
+  ctx.restore();
+
+  // Draw HRV line in two segments (blue = exercise, green = recovery)
+  if (data.length > 1) {
+    const drawSegment = (pts, color) => {
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth   = 2.5;
+      ctx.lineJoin    = 'round';
+      ctx.lineCap     = 'round';
+      ctx.beginPath();
+      pts.forEach((d, i) => { i === 0 ? ctx.moveTo(tx(d.t), ty(d.hrv)) : ctx.lineTo(tx(d.t), ty(d.hrv)); });
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const exPts  = data.filter(d => d.t <= 0);
+    const recPts = data.filter(d => d.t >= 0);
+    drawSegment(exPts,  '#3b82f6');
+    drawSegment(recPts, '#10b981');
+
+    // Live dot
+    const last = data[data.length - 1];
+    const dotColor = last.t >= 0 ? '#10b981' : '#3b82f6';
+    ctx.beginPath();
+    ctx.arc(tx(last.t), ty(last.hrv), 5, 0, Math.PI * 2);
+    ctx.fillStyle = dotColor;
+    ctx.fill();
+  }
+}
+
+function returnFromBio() {
+  if (bioTimer) { clearInterval(bioTimer); bioTimer = null; }
+  S.view = 'main';
+  renderMain();
+}
+
+/* ============================================================
+   MAIN APP SHELL
+   ============================================================ */
+function renderMain() {
+  let content = '';
+  if (S.navView === 'home')          content = renderHome();
+  else if (S.navView === 'history')  content = renderHistory();
+  else if (S.navView === 'settings') content = renderSettings();
+
+  const navDefs = [
+    { id: 'home',     icon: '◈',  label: 'Status'   },
+    { id: 'history',  icon: '↗',  label: 'History'  },
+    { id: 'settings', icon: '⊙',  label: 'Settings' },
+  ];
+  const navHtml = navDefs.map(n =>
+    `<button class="nav-item ${S.navView === n.id ? 'active' : ''}" onclick="switchNav('${n.id}')">
+       <span class="nav-icon">${n.icon}</span><span>${n.label}</span>
+     </button>`
+  ).join('');
+
+  document.getElementById('app').innerHTML = `
+    <div class="view active" style="height:100vh;flex-direction:column;">
+      ${content}
+      <nav class="navbar">${navHtml}</nav>
+    </div>`;
+
+  if (S.navView === 'home') {
+    startHRVSim();
+    refreshHRVDisplay();
+  }
+}
+
+/* ============================================================
+   HOME VIEW
+   ============================================================ */
+function renderHome() {
+  const pct    = Math.min(100, Math.round((S.currentHRV / S.baseline) * 100));
+  const status = S.currentHRV >= S.baseline - 5  ? 'nominal'
+               : S.currentHRV >= S.baseline - 12 ? 'elevated'
+               :                                   'alert';
+  const color  = { nominal:'var(--success)', elevated:'var(--warning)', alert:'var(--danger)' }[status];
+  const label  = { nominal:'Nominal — within operational range', elevated:'Elevated arousal detected', alert:'Significant RMSSD drop' }[status];
+
+  const today = new Date().toDateString();
+  const todayCount  = S.sessions.filter(s => new Date(s.date).toDateString() === today).length;
+  const totalCount  = S.sessions.length;
+  const recent10    = S.sessions.slice(0, 10);
+  const avgDelta    = recent10.length ? Math.round(recent10.reduce((a, s) => a + s.delta, 0) / recent10.length) : 0;
+
+  const modeLabel = S.practiceMode ? 'Practice mode active' : 'Unit monitoring active';
+
+  return `
+    <div class="g-header">
+      <div>
+        <div class="g-header-title">Operational Reset</div>
+        <div class="g-header-sub">${modeLabel}</div>
+      </div>
+      <span class="badge badge-blue">JITAI</span>
+    </div>
+
+    <div class="scroll-area" id="homeScroll">
+      <!-- AUTONOMIC STATUS CARD -->
+      <div class="card">
+        <div class="card-label">Autonomic Status — RMSSD</div>
+        <div class="hrv-number-row">
+          <div class="hrv-big" id="hrvBig" style="color:${color};">${Math.round(S.currentHRV)}</div>
+          <div class="hrv-unit">ms</div>
+        </div>
+        <div class="hrv-meta">
+          <span>Personal baseline: <strong>${S.baseline} ms</strong></span>
+          <span id="hrvPct" style="color:${color};">${pct}%</span>
+        </div>
+        <div class="hrv-bar-bg">
+          <div class="hrv-bar-fill" id="hrvBarFill" style="width:${pct}%;background:${color};"></div>
+        </div>
+        <div class="hrv-status-row">
+          <div class="status-dot" id="statusDot" style="background:${color};"></div>
+          <span id="statusLabel" style="color:${color};">${label}</span>
+        </div>
+      </div>
+
+      <!-- ALERT BANNER / LAUNCH BUTTON -->
+      <div id="alertOrLaunch">
+        ${S.alertActive ? renderAlertBanner() : renderLaunchButton()}
+      </div>
+
+      <!-- DEMO CONTROLS -->
+      <div class="demo-card">
+        <div class="card-label" style="margin-bottom:8px;">Demo — Wearable Simulation</div>
+        <div class="demo-row">
+          <button class="demo-btn" onclick="triggerIncident()" ${S.incidentActive ? 'disabled' : ''}>
+            ⚡ Simulate Incident
+          </button>
+          <button class="demo-btn-reset" onclick="resetDemo()">Reset</button>
+        </div>
+        <div style="font-size:11px;color:var(--dim);margin-top:8px;line-height:1.5;">
+          Simulates the wearable detecting an RMSSD drop and sending a haptic alert, opening the engagement window.
+        </div>
+      </div>
+
+      <!-- STATS ROW (BCT 2.4 summary) -->
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-val">${todayCount}</div><div class="stat-label">Today</div></div>
+        <div class="stat-box"><div class="stat-val">${totalCount}</div><div class="stat-label">Total</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--success);">+${avgDelta}</div><div class="stat-label">Avg gain</div></div>
+      </div>
+    </div>`;
+}
+
+function renderAlertBanner() {
+  return `
+    <div class="alert-banner active">
+      <div class="alert-title">⚡ Recovery Window Active</div>
+      <div class="alert-sub">Your RMSSD dropped significantly below personal baseline. Engagement window is open.</div>
+      <div class="alert-timer-row">
+        <div class="alert-timer-label">Window closes in</div>
+        <div class="alert-timer-val" id="alertTimerVal">${formatCountdown(S.alertExpiry - Date.now())}</div>
+      </div>
+      <button class="launch-btn" onclick="startExercise()">▶ LAUNCH OPERATIONAL RESET</button>
+    </div>`;
+}
+
+function renderLaunchButton() {
+  if (S.practiceMode) {
+    return `<button class="launch-btn practice" onclick="startExercise()">◈ START PRACTICE SESSION</button>`;
+  }
+  return `<button class="launch-btn" onclick="startExercise()" style="opacity:0.4;cursor:default;" disabled>
+    ▶ LAUNCH OPERATIONAL RESET
+    <span style="display:block;font-size:11px;letter-spacing:0;margin-top:4px;font-weight:400;">Awaiting wearable alert</span>
+  </button>`;
+}
+
+/* ============================================================
+   HISTORY VIEW (BCT 2.4 – Self-monitoring of behaviour)
+   ============================================================ */
+function renderHistory() {
+  let rows = '';
+
+  if (S.sessions.length === 0) {
+    rows = `<div class="empty-state">
+      <div class="empty-icon">◈</div>
+      <div class="empty-text">No sessions recorded yet.<br><br>Complete your first Operational Reset to see your recovery history here.</div>
+    </div>`;
+  } else {
+    rows = S.sessions.map(s => {
+      const d = new Date(s.date);
+      const dateStr = d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+      const timeStr = d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+      const badgeColor = s.type === 'Practice' ? 'badge-blue' : 'badge-green';
+      return `<div class="session-item">
+        <div class="session-left">
+          <div class="session-date">${dateStr} · ${timeStr}</div>
+          <div class="session-type"><span class="badge ${badgeColor}">${s.type}</span></div>
+          <div class="session-hrv-range">RMSSD: ${s.startHRV} → ${s.endHRV} ms</div>
+        </div>
+        <div class="session-right">
+          <div class="session-delta">+${s.delta}</div>
+          <div class="session-delta-label">ms recovered</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  return `
+    <div class="g-header">
+      <div>
+        <div class="g-header-title">Recovery History</div>
+        <div class="g-header-sub">Self-monitoring log · ${S.sessions.length} session${S.sessions.length !== 1 ? 's' : ''}</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="card" style="font-size:13px;color:var(--muted);line-height:1.65;">
+        All data is stored on your personal device only. Nothing is accessible to supervisors or transmitted externally.
+      </div>
+      ${rows}
+    </div>`;
+}
+
+/* ============================================================
+   SETTINGS VIEW
+   Personalisation; autonomy; data privacy; evidence base
+   ============================================================ */
+function renderSettings() {
+  return `
+    <div class="g-header">
+      <div>
+        <div class="g-header-title">Settings</div>
+        <div class="g-header-sub">Personalisation & preferences</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+
+      <!-- HRV CALIBRATION (Personalisation PSD principle) -->
+      <div class="settings-section">
+        <div class="settings-section-label">HRV Calibration</div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-label">Personal RMSSD Baseline</div>
+            <div class="settings-row-sub">Your resting HRV benchmark (ms). Alert triggers when RMSSD drops significantly below this.</div>
+          </div>
+          <input class="num-input" type="number" id="baselineInput" value="${S.baseline}" min="20" max="100" onchange="setBaseline(this.value)">
+        </div>
+      </div>
+
+      <!-- ENGAGEMENT WINDOW -->
+      <div class="settings-section">
+        <div class="settings-section-label">Engagement Window</div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-label">Window duration (minutes)</div>
+            <div class="settings-row-sub">How long the recovery window stays open after alert (2–28 min per Schwerdtfeger et al., 2025)</div>
+          </div>
+          <input class="num-input" type="number" id="windowMaxInput" value="${S.windowMax}" min="5" max="60" onchange="setWindowMax(this.value)">
+        </div>
+      </div>
+
+      <!-- MODE -->
+      <div class="settings-section">
+        <div class="settings-section-label">Mode</div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-label">Practice mode</div>
+            <div class="settings-row-sub">Enables manual launch for off-duty habit building (BCT 8.1). On duty, only wearable alerts trigger the reset.</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="practiceModeToggle" ${S.practiceMode ? 'checked' : ''} onchange="setPracticeMode(this.checked)">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- EVIDENCE BASE (Expertise PSD principle) -->
+      <div class="settings-section">
+        <div class="settings-section-label">Evidence Base</div>
+        <div class="card" style="font-size:13px;color:var(--muted);line-height:1.7;">
+          Operational Reset is grounded in peer-reviewed research on police stress, mindfulness-based interventions, JITAI design principles, and behaviour change frameworks (COM-B, CEHRES, Gross Process Model). The 30-second breathing exercise operates at 0.1 Hz resonance frequency, which has been shown to improve RMSSD and reduce sympathetic activation (Jerath et al., 2006; Schwerdtfeger et al., 2025).
+        </div>
+      </div>
+
+      <!-- DATA PRIVACY (Trustworthiness PSD principle) -->
+      <div class="settings-section">
+        <div class="settings-section-label">Data & Privacy</div>
+        <div class="card" style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px;">
+          All HRV data, session records, and peer entries are stored exclusively on your personal device. No data is transmitted to external servers or accessible to supervisors, management, or any other organisational actor.
+        </div>
+        <button class="danger-btn" onclick="clearData()">Clear all local data</button>
+      </div>
+
+      <!-- AUTONOMY -->
+      <div class="settings-section">
+        <div class="settings-section-label">Participation</div>
+        <div class="card" style="font-size:13px;color:var(--muted);line-height:1.7;">
+          Use of Operational Reset is entirely voluntary. There are no mandatory participation targets, completion rates, or implicit performance expectations linked to usage.
+        </div>
+      </div>
+
+    </div>`;
+}
+
+function setBaseline(val) {
+  const n = parseInt(val);
+  if (n >= 20 && n <= 100) {
+    S.baseline = n; S.targetHRV = n; S.currentHRV = n;
+    save();
+  }
+}
+function setWindowMax(val) { S.windowMax = parseInt(val); save(); }
+function setPracticeMode(v) { S.practiceMode = v; save(); }
+function clearData() {
+  if (!confirm('Clear all local session data? This cannot be undone.')) return;
+  S.sessions = []; save();
+  switchNav('settings');
+}
+
+/* ============================================================
+   NAV SWITCH
+   ============================================================ */
+function switchNav(view) {
+  if (hrvTimer) { clearInterval(hrvTimer); hrvTimer = null; }
+  S.navView = view;
+  renderMain();
+}
+
+/* ============================================================
+   ROOT RENDER
+   ============================================================ */
+function render() {
+  const app = document.getElementById('app');
+  if (S.view === 'onboarding') {
+    app.innerHTML = renderOnboarding();
+    document.getElementById('obNextBtn').addEventListener('click', () => {
+      if (S.onboardingStep < OB_SLIDES.length - 1) {
+        S.onboardingStep++;
+        render();
+        if (S.onboardingStep === OB_SLIDES.length - 1) setTimeout(startOBBreath, 200);
+      } else {
+        if (obBreathTimer) { clearInterval(obBreathTimer); obBreathTimer = null; }
+        S.onboardingDone = true;
+        save();
+        startExercise();
+      }
+    });
+    const backBtn = document.getElementById('obBackBtn');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        if (obBreathTimer) { clearInterval(obBreathTimer); obBreathTimer = null; }
+        S.onboardingStep--;
+        render();
+      });
+    }
+    if (S.onboardingStep === OB_SLIDES.length - 1) setTimeout(startOBBreath, 200);
+  } else if (S.view === 'main') {
+    renderMain();
+  }
+}
+
+/* ============================================================
+   GLOBAL SCOPE (for inline onclick)
+   ============================================================ */
+window.startExercise   = startExercise;
+window.skipExercise    = skipExercise;
+window.triggerIncident = triggerIncident;
+window.resetDemo       = resetDemo;
+window.returnFromBio   = returnFromBio;
+window.switchNav       = switchNav;
+window.setBaseline     = setBaseline;
+window.setWindowMax    = setWindowMax;
+window.setPracticeMode = setPracticeMode;
+window.clearData       = clearData;
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+S.currentHRV = S.baseline;
+S.targetHRV  = S.baseline;
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
